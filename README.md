@@ -23,8 +23,11 @@ information beyond the current frame, and when can the planner get by without it
 
 Every learned planner is compared against planners that use the true simulator, so that what the model
 gets wrong can be told apart from what is just hard about the task. Planning is always CEM with MPC and
-the same settings, and every number below is a success rate over 50 episodes with fixed seeds. The study
-has three parts.
+the same settings, and every number below is a success rate over 50 episodes with fixed seeds. Unless
+stated otherwise, the TwoRoom numbers quoted here all come from one set of runs: the batched planner in
+`planning/latent_policy.py` on evaluation seed 42, so the same 50 start and goal pairs throughout. The
+other runs (a second evaluation seed, and an earlier sweep with stable-worldmodel's own planner) are
+listed separately in `docs/details.md`. The study has three parts.
 
 The first is a toy. A 2-D agent has to walk past a pit while a random sideways gust pushes it around. An
 MSE predictor (like LeWM's) and a flow-matching predictor that can sample possible futures were trained
@@ -46,7 +49,9 @@ any history-based model could do. The other, oracle_mean, uses the true simulato
 which shows whether knowing the sign matters at all. Between them they split the gap between the
 oracle and LeWM into the cost of not knowing the parameter and the model's own error.
 
-## Expected findings
+## Hypotheses
+
+These were the working hypotheses going into each part, before that part was run.
 
 For the toy, squared-error training gives the mean, and the expected squared cost splits into
 `‖mean − goal‖² + spread`. If the spread doesn't depend on the action, planning on the mean picks the
@@ -77,16 +82,19 @@ The MSE model does exactly as badly as the exact-mean planner, so the training o
 not learning error. Both walk right along the edge because the gust averages to zero. Planning on sampled
 futures keeps a margin from the edge and gets almost all of the success back.
 
-In TwoRoom, zero-mean drift barely hurt LeWM. At a push of 80% of the agent's speed it went from 0.86 to
-0.78, which fits certainty equivalence since there is no pit to fall into. Drift with a non-zero mean
-(constant, or the per-episode sign) looked much worse, 0.38 to 0.44, while the mean-dynamics oracle
+In TwoRoom, under LeWM's own protocol of executing a whole 25-step plan before planning again, zero-mean
+drift barely hurt the released model. At a push of 80% of the agent's speed it went from 0.90 to 0.78,
+which fits certainty equivalence since there is no pit to fall into. Drift with a non-zero mean looked
+much worse: 0.36 for a constant push and 0.44 for the per-episode sign, while the mean-dynamics oracle
 stayed at 1.00. Fine-tuning on zero-mean drift beat a no-drift control under that drift (0.91 vs 0.77,
-2 seeds), but it did not fix the mean-shift case (0.37 to 0.52).
+means over 2 fine-tune seeds), but it did not fix the mean-shift case (means of 0.37 to 0.52).
 
 The hidden sign turned out not to matter for planning, because replanning takes care of it. Most of the
 drop under mean-shift drift came from LeWM's protocol of executing a whole 25-step plan before planning
-again. Replanning every 5 steps instead, the released model went from 0.29 to 0.76 on constant drift and
-from 0.41 to 0.80 on the hidden sign (left panel). Once the planner replans that often, knowing the sign
+again. Replanning every 5 steps instead, on the same 50 episodes, the released model went from 0.36 to
+0.76 on constant drift and from 0.44 to 0.80 on the hidden sign (left panel). On the second evaluation
+seed the open-loop numbers are lower still (0.22 and 0.38); the replanning runs were done on seed 42
+only. Once the planner replans that often, knowing the sign
 is worth almost nothing. The filter loses only 0.02 to the oracle, and a planner that ignores the drift
 entirely loses nothing.
 

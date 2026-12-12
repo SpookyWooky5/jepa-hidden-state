@@ -1,7 +1,8 @@
 """The README's summary figure (figures/summary.png), computed from results/lewm_drift.jsonl.
 
 Left: released LeWM under drift, executing its 25-step plan open loop (LeWM's protocol) vs replanning
-      every 5 steps. Mean over the runs that exist for each cell (eval seeds 42/43, history 1 or 3).
+      every 5 steps. Eval seed 42 only (the replanning runs exist only for that seed), so every bar is
+      the same 50 episodes. Replanning uses 3 frames of history, except zero-mean drift (only run with 1).
 Right: the hidden-sign experiment (episode_noisy drift): planners with the true simulator vs LeWM
       variants; error bars = std over 3 fine-tune seeds.
 """
@@ -42,10 +43,14 @@ drifts = [("none", 0.0, "no drift"), ("random_sign", 4.0, "zero-mean\n(±4 every
           ("constant", 2.0, "constant\n(+2)"), ("random_sign_episode", 2.0, "hidden sign\n(±2 per episode)")]
 open_loop, replan = [], []
 for mode, s, _ in drifts:
-    open_loop.append(np.mean(sel(policy="lewm", checkpoint="tworoom", drift_mode=mode, drift_strength=s,
-                                 receding=25, cost="final")))
-    replan.append(np.mean(sel(policy="lewm", checkpoint="tworoom", drift_mode=mode, drift_strength=s,
-                              receding=5, cost="all")))
+    ol = sel(policy="lewm", checkpoint="tworoom", drift_mode=mode, drift_strength=s, receding=25,
+             cost="final", seed=42)
+    rp = (sel(policy="lewm", checkpoint="tworoom", drift_mode=mode, drift_strength=s, receding=5, cost="all",
+              seed=42, history=3)
+          or sel(policy="lewm", checkpoint="tworoom", drift_mode=mode, drift_strength=s, receding=5, cost="all",
+                 seed=42, history=1))
+    assert len(ol) == 1 and len(rp) == 1, (mode, ol, rp)
+    open_loop.append(ol[0]); replan.append(rp[0])
 x = np.arange(len(drifts)); w = 0.36
 b1 = a1.bar(x - w / 2 - 0.01, open_loop, w, color=C_LEWM, alpha=0.45, label="execute 25 steps (LeWM protocol)")
 b2 = a1.bar(x + w / 2 + 0.01, replan, w, color=C_LEWM, label="replan every 5 steps")
@@ -54,7 +59,7 @@ for bars in (b1, b2):
         a1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.015, f"{b.get_height():.2f}",
                 ha="center", va="bottom", fontsize=8, color=INK)
 a1.set_xticks(x, [d[2] for d in drifts]); a1.set_ylim(0, 1.08)
-a1.set_ylabel("success rate (50 episodes)", color=INK2, fontsize=9)
+a1.set_ylabel("success rate (same 50 episodes, eval seed 42)", color=INK2, fontsize=9)
 a1.yaxis.grid(True, color=GRID, lw=0.8); a1.set_axisbelow(True)
 a1.set_title("Released LeWM: replanning absorbs drift", color=INK, fontsize=11, loc="left")
 a1.legend(frameon=False, fontsize=8, loc="upper right", labelcolor=INK2)

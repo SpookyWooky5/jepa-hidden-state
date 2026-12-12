@@ -235,6 +235,12 @@ official 86% with no drift. Drift is a y-push added each env step before collisi
 per step, and the agent moves at most 5 px per step. Raw data is in `results/lewm_drift.jsonl` and the
 figure is `figures/lewm_drift.png`.
 
+These sweep runs use stable-worldmodel's own CEM loop. Everything tagged `phase2`, including the numbers
+quoted in the README, uses the batched planner in `planning/latent_policy.py`. The two give slightly
+different numbers on the same episodes (released model, eval seed 42: 0.86 vs 0.90 with no drift,
+0.38 vs 0.36 for constant drift, 0.44 vs 0.44 for the per-episode sign), so the two sets are not mixed
+in any comparison.
+
 | drift setting | oracle (true sim, sampled) | oracle_mean (true mean dynamics) | LeWM (released) | random |
 |---|---|---|---|---|
 | none | 1.00 | 1.00 | 0.86 | 0.20 |
@@ -356,7 +362,8 @@ Under zero-mean noise, replanning more often helps every planner a little. For L
 0.76) is inside the seed spread.
 
 For mean-shift drift replanning matters much more. The released model, replanning every 5 steps with
-history 3, scores 0.76 (constant) and 0.80 (random_sign_episode), against 0.29 and 0.41 under R25. So
+history 3, scores 0.76 (constant) and 0.80 (random_sign_episode), against 0.36 and 0.44 under R25 on
+the same eval seed (42). Seed 43 gives 0.22 and 0.38 under R25; R5 was run on seed 42 only. So
 about two thirds of the mean-shift loss reported earlier was an artefact of executing 25 steps open
 loop, and not of the model.
 

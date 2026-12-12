@@ -1,0 +1,26 @@
+{
+  "tworoom_none0": {
+    "samples": 137379,
+    "bins_visited": 570,
+    "bins_total": 784,
+    "entropy_bits": 8.074,
+    "frac_near_wall_or_border": 0.1484,
+    "mean_nn_dist_to_first_px": 0.0
+  },
+  "tworoom_random_sign4": {
+    "samples": 137379,
+    "bins_visited": 570,
+    "bins_total": 784,
+    "entropy_bits": 8.301,
+    "frac_near_wall_or_border": 0.1148,
+    "mean_nn_dist_to_first_px": 0.426
+  },
+  "tworoom_episode_noisy2n2": {
+    "samples": 137379,
+    "bins_visited": 570,
+    "bins_total": 784,
+    "entropy_bits": 7.838,
+    "frac_near_wall_or_border": 0.2775,
+    "mean_nn_dist_to_first_px": 0.71
+  }
+}

@@ -1,0 +1,7 @@
+runs/
+data/
+checkpoints/
+wandb/
+__pycache__/
+.pytest_cache/
+.venv/

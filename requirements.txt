@@ -1,0 +1,6 @@
+# Part 1 (toy) needs only these. Parts 2-3 additionally need LeWM's environment:
+# stable-worldmodel==0.1.0, "transformers<5", "datasets<4.3", scikit-learn, h5py, and a clone of le-wm (see README).
+torch==2.15.0
+numpy==2.5.4
+matplotlib==3.11.2
+pytest==9.2.0

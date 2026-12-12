@@ -1,0 +1,15 @@
+from_start
+| feature | k=1 | k=2 | k=3 |
+|---|---|---|---|
+| encoder | 0.53 | 0.80 | 0.88 |
+| true_disp | 0.50 | 0.97 | 0.99 |
+| position_only | 0.51 | 0.57 | 0.65 |
+| predictor:tworoom | 0.53 | 0.58 | 0.63 |
+| predictor:pft_none_s0 | 0.53 | 0.57 | 0.62 |
+| predictor:pft_none_s1 | 0.53 | 0.57 | 0.62 |
+| predictor:pft_epn_s0 | 0.57 | 0.59 | 0.67 |
+| predictor:pft_epn_s1 | 0.56 | 0.59 | 0.66 |
+| predictor:pft_epn_s2 | 0.55 | 0.60 | 0.65 |
+
+
+[exited with code 0]
